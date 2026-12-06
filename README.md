@@ -1,4 +1,4 @@
-# Mini-compilateur — Projet 4 : Fonctions et procédures
+# Mini compilateur  Projet 4 : Fonctions et procédures
 
 Mini-compilateur de vérification d'algorithmes en pseudo-code, réalisé dans le cadre du module
 **Langages formels et compilation**.
