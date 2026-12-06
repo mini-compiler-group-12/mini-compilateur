@@ -249,7 +249,4 @@ L'analyseur lexical de la semaine 1 reconnaît l'ensemble des catégories de tok
 (mots-clés, identifiants, constantes, opérateurs et séparateurs), gère correctement les
 priorités de reconnaissance, compte les lignes et signale les caractères interdits avec un code
 de sortie fiable. La démonstration exigée — reconnaissance des tokens et signalement d'un
-caractère interdit — est fournie en section 8.
-
-La suite (semaine 2) consistera à formaliser la grammaire BNF et à intégrer ce lexer à Bison via
-un fichier `parser.y`, le lexer devant alors retourner les tokens au lieu de les afficher.
+caractère interdit est fournie en section 8.

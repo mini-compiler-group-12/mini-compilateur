@@ -49,7 +49,7 @@ mini-compilateur/
 
 ## Compilation
 
-Via le `Makefile` (recommandé) :
+Via le `Makefile`:
 
 ```bash
 make
