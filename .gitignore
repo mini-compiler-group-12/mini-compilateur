@@ -1,0 +1,6 @@
+local*
+lex.yy.c
+lexer
+*.o
+parser.tab.c
+parser.tab.h

@@ -1,0 +1,15 @@
+Algorithme GestionNotes
+Fonction Moyenne(a : Reel, b : Reel) : Reel
+Debut
+ Retourner (a + b) / 2;
+FinFonction
+Procedure Afficher(note : Reel)
+Debut
+ Ecrire(note);
+FinProcedure
+Variables
+ resultat : Reel;
+Debut
+ resultat <- Moyenne(12, 16);
+ Afficher(resultat);
+Fin
