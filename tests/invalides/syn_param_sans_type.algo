@@ -1,0 +1,8 @@
+Algorithme Test
+Fonction F(a) : Entier
+Debut
+  Retourner a;
+FinFonction
+Debut
+  x <- F(3);
+Fin
