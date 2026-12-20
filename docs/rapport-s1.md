@@ -40,7 +40,7 @@ Ligne <n> : <TOKEN>(<lexème>)
 | Point décimal | `.` |
 | Blancs | espace, tabulation `\t`, retour chariot `\r`, saut de ligne `\n` |
 
-Σ = {a-z, A-Z, 0-9, _, +, -, *, /, <, (, ), `,`, ;, :, ., espace, `\t`, `\r`, `\n}`
+Σ = {a-z, A-Z, 0-9, _, +, -, *, /, <, (, ), `,`, ;, :, ., espace, `\t`, `\r`, `\n`}
 
 Tout caractère hors de Σ (`@ # $ % & ! ? "` …) est un **caractère interdit** : il produit une
 erreur lexicale accompagnée du numéro de ligne.
@@ -250,3 +250,62 @@ L'analyseur lexical de la semaine 1 reconnaît l'ensemble des catégories de tok
 priorités de reconnaissance, compte les lignes et signale les caractères interdits avec un code
 de sortie fiable. La démonstration exigée — reconnaissance des tokens et signalement d'un
 caractère interdit est fournie en section 8.
+
+---
+
+## 10. Mise à jour S2 : Analyse syntaxique
+
+La semaine 2 complète le travail réalisé en S1 par l'analyse syntaxique avec **Bison**. Le fichier
+`src/parser.y` définit la grammaire du langage, tandis que `src/lexer.l` fournit les tokens à
+l'analyseur syntaxique. L'intégration produit l'exécutable `compilateur`.
+
+### 10.1 Grammaire mise en place
+
+La grammaire couvre notamment :
+
+- l'en-tête `Algorithme` suivi du nom du programme ;
+- les sections facultatives de variables et de sous-programmes ;
+- les fonctions avec paramètres, type de retour et mot-clé `FinFonction` ;
+- les procédures avec paramètres et mot-clé `FinProcedure` ;
+- les déclarations de variables ;
+- les affectations, appels de sous-programmes, lectures, écritures et retours ;
+- les expressions arithmétiques avec priorité des opérateurs.
+
+La grammaire est vérifiée avec zéro conflit.
+
+### 10.2 Compilation et exécution S2
+
+Le `Makefile` compile désormais deux programmes :
+
+- `lexer` : affichage autonome des tokens ;
+- `compilateur` : analyse lexicale puis analyse syntaxique.
+
+```bash
+make
+./compilateur tests/valides/projet4.algo
+```
+
+En cas de succès, le compilateur affiche :
+
+```text
+Analyse lexicale : OK
+Analyse syntaxique : OK
+```
+
+En cas d'erreur, il indique l'état de chaque analyse et renvoie un code différent de zéro.
+
+### 10.3 Tests syntaxiques
+
+Les nouveaux fichiers invalides permettent de vérifier les principales erreurs de grammaire :
+
+| Fichier | Erreur vérifiée |
+|---|---|
+| `tests/invalides/syn_fin_fonction_manquant.algo` | FinFonction manquant |
+| `tests/invalides/syn_fin_manquant.algo` | Fin manquant |
+| `tests/invalides/syn_param_sans_type.algo` | Paramètre sans type |
+| `tests/invalides/syn_paren_manquante.algo` | Parenthèse fermante manquante |
+| `tests/invalides/syn_pv_manquant.algo` | Point-virgule manquant |
+
+À ce stade, le compilateur effectue les analyses lexicale et syntaxique. Les contrôles sémantiques,
+tels que les types, les déclarations ou la portée des variables, sont prévus pour la S3.
+
