@@ -40,7 +40,8 @@ mini-compilateur/
     valides/           Programmes corrects (.algo)
     invalides/         Programmes avec erreurs (.algo)
   docs/
-    rapport-s1.md      Rapport de la semaine 1
+    rapport-s1.md      Rapport S1 : analyse lexicale
+    rapport-s2.md      Rapport S2 : analyse syntaxique
     images/            Automates et captures d'écran
   Makefile             Automatisation de la compilation
   README.md            Ce guide
