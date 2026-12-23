@@ -22,7 +22,7 @@ int nb_erreurs = 0;
 
 %%
 
-/* Mots reserves */
+ /* Mots reserves */
 
 "Algorithme"    { EMETTRE_TOKEN(ALGORITHME); }
 "Variables"     { EMETTRE_TOKEN(VARIABLES); }
@@ -38,7 +38,7 @@ int nb_erreurs = 0;
 "Lire"          { EMETTRE_TOKEN(LIRE); }
 "Ecrire"        { EMETTRE_TOKEN(ECRIRE); }
 
-/* Chaines de caracteres */
+ /* Chaines de caracteres */
 
 \"[^"\n]*\" {
 #ifdef LEXER_STANDALONE
@@ -72,7 +72,7 @@ int nb_erreurs = 0;
     nb_erreurs++;
 }
 
-/* Identifiants */
+ /* Identifiants */
 
 [a-zA-Z][a-zA-Z0-9_]* {
 #ifdef LEXER_STANDALONE
@@ -83,7 +83,7 @@ int nb_erreurs = 0;
 #endif
 }
 
-/* Nombres reels */
+ /* Nombres reels */
 
 [0-9]+\.[0-9]+ {
 #ifdef LEXER_STANDALONE
@@ -94,7 +94,7 @@ int nb_erreurs = 0;
 #endif
 }
 
-/* Nombres entiers */
+ /* Nombres entiers */
 
 [0-9]+ {
 #ifdef LEXER_STANDALONE
@@ -105,7 +105,7 @@ int nb_erreurs = 0;
 #endif
 }
 
-/* Operateurs */
+ /* Operateurs */
 
 "<-"    { EMETTRE_TOKEN(AFFECTATION); }
 "+"     { EMETTRE_TOKEN(PLUS); }
@@ -113,7 +113,7 @@ int nb_erreurs = 0;
 "*"     { EMETTRE_TOKEN(MULT); }
 "/"     { EMETTRE_TOKEN(DIV); }
 
-/* Separateurs */
+ /* Separateurs */
 
 "("     { EMETTRE_TOKEN(PAREN_OUVRANTE); }
 ")"     { EMETTRE_TOKEN(PAREN_FERMANTE); }
@@ -121,12 +121,12 @@ int nb_erreurs = 0;
 ";"     { EMETTRE_TOKEN(POINT_VIRGULE); }
 ":"     { EMETTRE_TOKEN(DEUX_POINTS); }
 
-/* Espaces et retours a la ligne */
+ /* Espaces et retours a la ligne */
 
 [ \t\r]+   { /* ignorer espaces */ }
 \n         { nb_lignes++; }
 
-/* Erreurs lexicales */
+ /* Erreurs lexicales */
 
 . {
     printf("Ligne %d : ERREUR LEXICALE : caractere interdit '%s'\n",
