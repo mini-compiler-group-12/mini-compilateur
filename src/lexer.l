@@ -40,6 +40,13 @@ int nb_erreurs = 0;
 ";"     { printf("Ligne %d : POINT_VIRGULE(%s)\n", nb_lignes, yytext); }
 ":"     { printf("Ligne %d : DEUX_POINTS(%s)\n", nb_lignes, yytext); }
 
+\"[^"\n]*\"    { printf("Ligne %d : CHAINE(%s)\n", nb_lignes, yytext); }
+\"[^"\n]*      { printf("Ligne %d : ERREUR LEXICALE : chaine non fermee %s\n", nb_lignes, yytext); nb_erreurs++; }
+
+\'[^'\n]*\'    { printf("Ligne %d : CHAINE(%s)\n", nb_lignes, yytext); }
+\'[^'\n]*      { printf("Ligne %d : ERREUR LEXICALE : chaine non fermee %s\n", nb_lignes, yytext); nb_erreurs++; }
+
+
 [ \t\r]+   { /* espaces, tabulations, CR : ignores */ }
 \n         { nb_lignes++; }
 
