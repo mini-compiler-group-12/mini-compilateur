@@ -34,6 +34,14 @@ int nb_erreurs = 0;
 "Reel"          { EMETTRE_TOKEN(TYPE_REEL); }
 "Lire"          { EMETTRE_TOKEN(LIRE); }
 "Ecrire"        { EMETTRE_TOKEN(ECRIRE); }
+\"[^"]*\"   {
+#ifdef LEXER_STANDALONE
+                EMETTRE_TOKEN(CHAINE);
+#else
+                yylval.chaine = strdup(yytext);
+                return CHAINE;
+#endif
+            }
 
 [a-zA-Z][a-zA-Z0-9_]*   {
 #ifdef LEXER_STANDALONE
@@ -75,6 +83,11 @@ int nb_erreurs = 0;
 
 [ \t\r]+   { /* ignorer espaces */ }
 \n         { nb_lignes++; }
+\"[^"]*   {  /*les chaines non fermées*/
+              printf("Ligne %d : ERREUR LEXICALE : chaine non fermee\n", nb_lignes);
+              nb_erreurs++;
+          }
+
 
 .   {
         printf("Ligne %d : ERREUR LEXICALE : caractere interdit '%s'\n",

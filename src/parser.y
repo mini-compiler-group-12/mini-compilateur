@@ -20,6 +20,7 @@ void yyerror(const char *s);
 %token VARIABLES DEBUT FIN RETOURNER LIRE ECRIRE
 %token TYPE_ENTIER TYPE_REEL
 %token <chaine> IDENTIFIANT
+%token <chaine> CHAINE
 %token <entier> ENTIER
 %token <reel> REEL
 %token AFFECTATION PLUS MOINS MULT DIV
@@ -107,8 +108,8 @@ LireInst : LIRE PAREN_OUVRANTE IDENTIFIANT PAREN_FERMANTE POINT_VIRGULE
          ;
 
 EcrireInst : ECRIRE PAREN_OUVRANTE Expression PAREN_FERMANTE POINT_VIRGULE
+           | ECRIRE PAREN_OUVRANTE CHAINE PAREN_FERMANTE POINT_VIRGULE
            ;
-
 RetournerInst : RETOURNER Expression POINT_VIRGULE
               ;
 
