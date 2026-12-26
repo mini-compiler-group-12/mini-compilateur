@@ -23,7 +23,6 @@ int nb_erreurs = 0;
 %%
 
  /* Mots reserves */
-
 "Algorithme"    { EMETTRE_TOKEN(ALGORITHME); }
 "Variables"     { EMETTRE_TOKEN(VARIABLES); }
 "Debut"         { EMETTRE_TOKEN(DEBUT); }

@@ -1,0 +1,5 @@
+Algorithme Test
+Fonction F(a : Entier) : Entier
+Debut
+  Retourner a;
+Fin

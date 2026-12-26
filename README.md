@@ -1,11 +1,11 @@
-# Mini compilateur  Projet 4 : Fonctions et procédures
+# Mini compilateur : Projet 4 - Fonctions et procédures
 
 Mini-compilateur de vérification d'algorithmes en pseudo-code, réalisé dans le cadre du module
 **Langages formels et compilation**.
 
-- **Thème** : Projet 4 — Fonctions et procédures
+- **Thème** : Projet 4 - Fonctions et procédures
 - **Groupe** : Groupe 4
-- **État actuel** : S1 terminé — analyse lexicale (`v0.1-lexique`)
+- **État actuel** : S3 terminé - analyse lexicale, syntaxique et sémantique
 
 Le projet suit l'architecture classique :
 `.algo → Flex → tokens → Bison → syntaxe → contrôles sémantiques → VALIDE / INVALIDE`.
@@ -17,7 +17,7 @@ Le projet suit l'architecture classique :
 Environnement Linux (WSL2 / Ubuntu recommandé) avec :
 
 - `flex` (analyseur lexical)
-- `bison` (analyseur syntaxique, prévu en S2)
+- `bison` (analyseur syntaxique)
 - `gcc` (compilation C)
 - `make` (automatisation)
 - `git` (versionnement)
@@ -31,15 +31,19 @@ sudo apt install flex bison gcc make git
 
 ## Arborescence du dépôt
 
-```
+```text
 mini-compilateur/
   src/
     lexer.l            Analyseur lexical (Flex)
+    parser.y           Grammaire et analyseur syntaxique (Bison)
+    Table des symboles intégrée dans parser.y
   tests/
     valides/           Programmes corrects (.algo)
     invalides/         Programmes avec erreurs (.algo)
   docs/
-    rapport-s1.md      Rapport de la semaine 1
+    rapport-s1.md      Rapport S1 : analyse lexicale
+    rapport-s2.md      Rapport S2 : analyse syntaxique
+    rapport-s3.md      Rapport S3 : analyse sémantique
     images/            Automates et captures d'écran
   Makefile             Automatisation de la compilation
   README.md            Ce guide
@@ -49,49 +53,88 @@ mini-compilateur/
 
 ## Compilation
 
-Via le `Makefile`:
+Via le `Makefile` :
 
 ```bash
 make
 ```
 
-Équivalent manuel :
+Cette commande génère :
+
+- `parser.tab.c` et `parser.tab.h` à partir de `src/parser.y`
+- `lex.yy.c` à partir de `src/lexer.l`
+- `lexer`, le démonstrateur lexical autonome
+- `compilateur`, l'intégration Flex/Bison
+
+Équivalents manuels :
+
+```bash
+bison -d src/parser.y
+flex -o lex.yy.c src/lexer.l
+gcc -Wall parser.tab.c lex.yy.c -o compilateur
+```
+
+Pour compiler uniquement le lexer autonome :
 
 ```bash
 flex -o lex.yy.c src/lexer.l
-gcc -Wall lex.yy.c -o lexer
+gcc -Wall -DLEXER_STANDALONE lex.yy.c -o lexer
 ```
-
-L'exécutable produit est `./lexer`.
 
 ---
 
 ## Utilisation
 
-Le lexer lit un fichier `.algo` via l'entrée standard ou en argument :
+Le compilateur accepte un fichier `.algo` en argument. Il peut aussi lire l'entrée standard :
 
 ```bash
-# Entrée standard
-./lexer < tests/valides/projet4.algo
+./compilateur tests/valides/projet4.algo
+./compilateur < tests/valides/test_minimal.algo
+```
 
-# Argument fichier
+En cas de succès :
+
+```text
+Analyse lexicale : OK
+Analyse syntaxique : OK
+Analyse semantique : OK
+```
+
+En cas d'erreur lexicale ou syntaxique :
+
+```text
+Analyse lexicale : ECHEC (n erreur(s))
+Analyse syntaxique : ECHEC
+```
+
+Les erreurs lexicales indiquent aussi la ligne concernée, par exemple :
+
+```text
+Ligne 3 : ERREUR LEXICALE : caractere interdit '@'
+```
+
+Les erreurs syntaxiques sont affichées depuis Bison, par exemple :
+
+```text
+Ligne 5 : Erreur syntaxique : syntax error
+```
+
+Le lexer peut être utilisé séparément pour afficher les tokens :
+
+```bash
 ./lexer tests/valides/projet4.algo
-
-# Démonstration rapide
 echo 'x <- 12 + 5;' | ./lexer
 ```
 
-### Format de sortie
+Format de sortie du lexer :
 
-Une ligne par token :
-
-```
+```text
 Ligne <n> : <TOKEN>(<lexème>)
 ```
 
 Exemple :
 
-```
+```text
 Ligne 1 : IDENTIFIANT(x)
 Ligne 1 : AFFECTATION(<-)
 Ligne 1 : ENTIER(12)
@@ -100,35 +143,46 @@ Ligne 1 : ENTIER(5)
 Ligne 1 : POINT_VIRGULE(;)
 ```
 
-En cas de caractère interdit :
-
-```
-Ligne 3 : ERREUR LEXICALE : caractere interdit '@'
-```
-
 ### Codes de sortie
 
-| Code | Signification |
-|---|---|
-| `0` | Aucune erreur lexicale |
-| `> 0` | Nombre d'erreurs lexicales détectées |
+| Programme | Code `0` | Code `> 0` |
+|---|---|---|
+| `compilateur` | Analyse lexicale et syntaxique réussies | Erreur détectée |
+| `lexer` autonome | Aucune erreur lexicale | Nombre d'erreurs lexicales détectées |
 
 ---
 
 ## Tests
 
-| Fichier | Type | Résultat attendu |
-|---|---|---|
-| `tests/valides/projet4.algo` | valide | tokens reconnus, sortie `0` |
-| `tests/valides/tokens_simples.algo` | valide | tokens reconnus, sortie `0` |
-| `tests/valides/reels.algo` | valide | `REEL` reconnus, sortie `0` |
-| `tests/invalides/caractere_interdit.algo` | invalide | `@` et `#` signalés, sortie `2` |
-| `tests/invalides/operateur_incomplet.algo` | invalide | `<` seul signalé, sortie `1` |
+### Programmes valides
 
-Exécution d'un test et vérification du code de sortie :
+| Fichier | Commentaire |
+|---|---|
+| `tests/valides/projet4.algo` | Exemple complet : fonctions, procédure, variables et appels |
+| `tests/valides/test_minimal.algo` | Structure minimale avec un algorithme vide |
+| `tests/valides/tokens_simples.algo` | Affectations et expressions simples |
+| `tests/valides/reels.algo` | Déclaration et utilisation de nombres réels |
+
+### Programmes invalides
+
+| Fichier | Erreur testée |
+|---|---|
+| `tests/invalides/caractere_interdit.algo` | Caractères lexicaux interdits |
+| `tests/invalides/operateur_incomplet.algo` | Opérateur incomplet |
+| `tests/invalides/syn_fin_fonction_manquant.algo` | Mot-clé `FinFonction` absent |
+| `tests/invalides/syn_fin_manquant.algo` | Mot-clé `Fin` absent |
+| `tests/invalides/syn_param_sans_type.algo` | Paramètre sans type |
+| `tests/invalides/syn_paren_manquante.algo` | Parenthèse fermante absente |
+| `tests/invalides/syn_pv_manquant.algo` | Point-virgule absent |
+
+Exécution d'un test avec vérification du code de sortie :
 
 ```bash
-./lexer < tests/invalides/caractere_interdit.algo ; echo $?
+./compilateur tests/valides/projet4.algo
+echo $?  # 0 si l'analyse réussit
+
+./compilateur tests/invalides/syn_pv_manquant.algo
+echo $?  # 1 si une erreur est détectée
 ```
 
 ---
@@ -136,8 +190,10 @@ Exécution d'un test et vérification du code de sortie :
 ## Nettoyage
 
 ```bash
-make clean      # supprime lex.yy.c et le binaire lexer
+make clean
 ```
+
+Cette commande supprime les sources générées par Flex/Bison ainsi que les binaires `lexer` et `compilateur`.
 
 ---
 
@@ -146,8 +202,7 @@ make clean      # supprime lex.yy.c et le binaire lexer
 | Étape | Contenu | État |
 |---|---|---|
 | **S1** | Alphabet, tokens, expressions régulières, automates, `lexer.l` | Terminé (`v0.1-lexique`) |
-| **S2** | Grammaire BNF, `parser.y` (Bison), intégration Flex/Bison | À venir (`v0.2-syntaxe`) |
-| **S3** | Table des symboles, contrôles sémantiques, tests complets | À venir (`v1.0-final`) |
+| **S2** | Grammaire BNF, `parser.y` (Bison), intégration Flex/Bison | Terminé (`v0.2-syntaxe`) |
+| **S3** | Table des symboles, contrôles sémantiques, tests complets | Terminé (`v1.0-final`) |
 
-> Remarque : en S1, le lexer est en **mode démonstration** (il affiche les tokens). En S2, il sera
-> modifié pour `#include "parser.tab.h"` et **retourner** les tokens à Bison.
+---

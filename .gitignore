@@ -4,3 +4,4 @@ lexer
 *.o
 parser.tab.c
 parser.tab.h
+compilateur

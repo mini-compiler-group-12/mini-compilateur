@@ -1,0 +1,7 @@
+Algorithme TestSemantique
+Procedure Afficher()
+Debut
+  Retourner 1;
+FinProcedure
+Debut
+Fin

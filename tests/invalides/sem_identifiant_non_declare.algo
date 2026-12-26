@@ -1,0 +1,6 @@
+Algorithme TestSemantique
+Variables
+  x : Entier;
+Debut
+  x <- inconnu + 1;
+Fin

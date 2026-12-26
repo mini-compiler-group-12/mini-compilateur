@@ -1,0 +1,228 @@
+# GRAMMAIRE FORMELLE - PROJET 4 : FONCTIONS ET PROCÉDURES
+
+
+1. DEFINITION FORMELLE
+----------------------
+
+La grammaire est le quadruplet G = (N, T, P, S) où :
+
+- N : ensemble des non-terminaux (symboles à dériver)
+- T : ensemble des terminaux (tokens fournis par le lexer)
+- P : ensemble des productions (règles de réécriture)
+- S : axiome (symbole de départ) = Programme
+
+
+2. ENSEMBLE DES NON-TERMINAUX (N)
+---------------------------------
+
+N = {
+    Programme,
+    Corps,
+    SousProgrammes,
+    SousProgramme,
+    Fonction,
+    Procedure,
+    Params,
+    ListeParams,
+    Param,
+    Type,
+    Variables,
+    Declarations,
+    Declaration,
+    ListeIdentifiants,
+    Instructions,
+    Instruction,
+    SuiteInstruction,
+    LireInst,
+    EcrireInst,
+    RetournerInst,
+    Arguments,
+    ListeArgs,
+    Expression,
+    Terme,
+    Facteur,
+    AppelFonction
+}
+
+
+3. ENSEMBLE DES TERMINAUX (T)
+-----------------------------
+
+T = {
+    /* Mots-clés */
+    ALGORITHME, FONCTION, FIN_FONCTION, PROCEDURE, FIN_PROCEDURE,
+    VARIABLES, DEBUT, FIN, RETOURNER, LIRE, ECRIRE,
+    TYPE_ENTIER, TYPE_REEL,
+
+    /* Lexèmes génériques */
+    IDENTIFIANT, ENTIER, REEL,
+
+    /* Opérateurs */
+    AFFECTATION, PLUS, MOINS, MULT, DIV,
+
+    /* Séparateurs */
+    PAREN_OUVRANTE, PAREN_FERMANTE, VIRGULE, DEUX_POINTS, POINT_VIRGULE
+}
+
+
+4. AXIOME (S)
+-------------
+
+S = Programme
+
+
+5. PRODUCTIONS (P)
+------------------
+
+Programme → ALGORITHME IDENTIFIANT Corps
+
+Corps → SousProgrammes Variables DEBUT Instructions FIN
+      | Variables SousProgrammes DEBUT Instructions FIN
+      | SousProgrammes DEBUT Instructions FIN
+      | Variables DEBUT Instructions FIN
+      | DEBUT Instructions FIN
+
+SousProgrammes → SousProgramme SousProgrammes
+               | ε
+
+SousProgramme → Fonction
+              | Procedure
+
+Fonction → FONCTION IDENTIFIANT PAREN_OUVRANTE Params PAREN_FERMANTE
+           DEUX_POINTS Type DEBUT Instructions FIN_FONCTION
+
+Procedure → PROCEDURE IDENTIFIANT PAREN_OUVRANTE Params PAREN_FERMANTE
+            DEBUT Instructions FIN_PROCEDURE
+
+Params → ListeParams
+       | ε
+
+ListeParams → Param VIRGULE ListeParams
+            | Param
+
+Param → IDENTIFIANT DEUX_POINTS Type
+
+Type → TYPE_ENTIER
+     | TYPE_REEL
+
+Variables → VARIABLES Declarations
+
+Declarations → Declaration Declarations
+             | ε
+
+Declaration → ListeIdentifiants DEUX_POINTS Type POINT_VIRGULE
+
+ListeIdentifiants → IDENTIFIANT VIRGULE ListeIdentifiants
+                  | IDENTIFIANT
+
+Instructions → Instruction Instructions
+             | ε
+
+Instruction → IDENTIFIANT SuiteInstruction
+            | LireInst
+            | EcrireInst
+            | RetournerInst
+
+SuiteInstruction → AFFECTATION Expression POINT_VIRGULE
+                 | PAREN_OUVRANTE Arguments PAREN_FERMANTE POINT_VIRGULE
+
+LireInst → LIRE PAREN_OUVRANTE IDENTIFIANT PAREN_FERMANTE POINT_VIRGULE
+
+EcrireInst → ECRIRE PAREN_OUVRANTE Expression PAREN_FERMANTE POINT_VIRGULE
+
+RetournerInst → RETOURNER Expression POINT_VIRGULE
+
+Arguments → ListeArgs
+          | ε
+
+ListeArgs → Expression VIRGULE ListeArgs
+          | Expression
+
+Expression → Expression PLUS Terme
+           | Expression MOINS Terme
+           | Terme
+
+Terme → Terme MULT Facteur
+      | Terme DIV Facteur
+      | Facteur
+
+Facteur → PAREN_OUVRANTE Expression PAREN_FERMANTE
+        | AppelFonction
+        | IDENTIFIANT
+        | ENTIER
+        | REEL
+
+AppelFonction → IDENTIFIANT PAREN_OUVRANTE Arguments PAREN_FERMANTE
+
+
+6. PRIORITE DES OPERATEURS
+--------------------------
+
+Les priorités sont déclarées dans parser.y avec :
+
+    %left PLUS MOINS
+    %left MULT DIV
+
+Niveau de priorité (du plus bas au plus haut) :
+    1. + et - (associativité à gauche)
+    2. * et / (associativité à gauche)
+
+Exemple : 2 + 3 * 4 est analysé comme 2 + (3 * 4)
+          (a + b) / 2 est analysé comme (a + b) / 2
+
+
+7. GESTION DES CONFLITS
+-----------------------
+
+Bison n'a signalé AUCUN conflit (shift/reduce ni reduce/reduce).
+
+Deux choix de conception ont permis d'éliminer les conflits :
+
+a) Factorisation de IDENTIFIANT dans Instruction :
+
+   Au lieu de :
+       Instruction → IDENTIFIANT AFFECTATION ...
+                   | IDENTIFIANT PAREN_OUVRANTE ...
+   (qui aurait créé un conflit shift/reduce sur IDENTIFIANT)
+
+   On a factorisé :
+       Instruction → IDENTIFIANT SuiteInstruction
+       SuiteInstruction → AFFECTATION ...
+                        | PAREN_OUVRANTE ...
+
+   Ainsi, Bison attend le token suivant (AFFECTATION ou PAREN_OUVRANTE)
+   avant de décider quelle production appliquer.
+
+b) Priorités explicites pour les expressions :
+
+   %left PLUS MOINS
+   %left MULT DIV
+
+   Sans ces déclarations, Bison aurait signalé des conflits shift/reduce
+   sur les opérateurs arithmétiques.
+
+
+8. CHOIX DE CONCEPTION
+----------------------
+
+- Ordre des blocs : les deux ordres (SousProgrammes avant Variables,
+  Variables avant SousProgrammes) sont acceptés pour plus de souplesse.
+
+- Retourner dans une procédure : syntaxiquement accepté partout.
+  C'est le contrôle sémantique (Semaine 3) qui rejettera si Retourner
+  apparaît dans une procédure.
+
+- Appels : un appel de fonction peut apparaître dans une expression
+  (Facteur → AppelFonction). Un appel en tant qu'instruction est
+  accepté via SuiteInstruction (PAREN_OUVRANTE Arguments PAREN_FERMANTE
+  POINT_VIRGULE). C'est la sémantique qui vérifiera que l'appel
+  correspond bien à une fonction ou une procédure.
+
+
+9. REMARQUE SUR ε
+-----------------
+
+Le symbole ε (epsilon) désigne une production vide.
+Dans parser.y, il est représenté par un commentaire /* vide */.
+Exemple :
+    SousProgrammes → SousProgramme SousProgrammes | /* vide */

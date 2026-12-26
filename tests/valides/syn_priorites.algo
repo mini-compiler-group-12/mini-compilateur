@@ -1,0 +1,9 @@
+Algorithme TestPriorites
+Variables
+  a, b, c, d : Reel;
+Debut
+  a <- 2.0 + 3.0 * 4.0;
+  b <- (2.0 + 3.0) * 4.0;
+  c <- 10.0 / 2.0 - 3.0;
+  d <- 10.0 / (2.0 - 3.0);
+Fin
