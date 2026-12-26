@@ -9,6 +9,19 @@ CFLAGS = -Wall
 
 all: lexer compilateur
 
+test: compilateur lexer
+	@set -e; \
+	for f in tests/valides/projet4.algo tests/valides/test_minimal.algo tests/valides/syn_fonction_sans_param.algo tests/valides/syn_priorites.algo tests/valides/valide_chaine.algo; do \
+		echo "TEST $${f}"; \
+		./compilateur "$$f" >/tmp/mini-compiler-valid.out || { cat /tmp/mini-compiler-valid.out; exit 1; }; \
+	done; \
+	for f in tests/invalides/*.algo; do \
+		echo "TEST $${f}"; \
+		if ./compilateur "$$f" >/tmp/mini-compiler-invalid.out 2>&1; then \
+			echo "ERREUR: test invalide accepte : $$f"; cat /tmp/mini-compiler-invalid.out; exit 1; \
+		fi; \
+	done
+
 # Generate the parser and lexer executables
 compilateur: parser.tab.c lex.yy.c
 	$(CC) $(CFLAGS) parser.tab.c lex.yy.c -o compilateur

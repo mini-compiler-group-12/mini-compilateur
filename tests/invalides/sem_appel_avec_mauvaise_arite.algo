@@ -1,0 +1,8 @@
+Algorithme TestSemantique
+Fonction Addition(a : Entier, b : Entier) : Entier
+Debut
+  Retourner a + b;
+FinFonction
+Debut
+  Ecrire(Addition(5));
+Fin

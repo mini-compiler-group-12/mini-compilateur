@@ -5,7 +5,7 @@ Mini-compilateur de vérification d'algorithmes en pseudo-code, réalisé dans l
 
 - **Thème** : Projet 4 - Fonctions et procédures
 - **Groupe** : Groupe 4
-- **État actuel** : S2 terminé - analyse lexicale et analyse syntaxique
+- **État actuel** : S3 terminé - analyse lexicale, syntaxique et sémantique
 
 Le projet suit l'architecture classique :
 `.algo → Flex → tokens → Bison → syntaxe → contrôles sémantiques → VALIDE / INVALIDE`.
@@ -36,12 +36,14 @@ mini-compilateur/
   src/
     lexer.l            Analyseur lexical (Flex)
     parser.y           Grammaire et analyseur syntaxique (Bison)
+    Table des symboles intégrée dans parser.y
   tests/
     valides/           Programmes corrects (.algo)
     invalides/         Programmes avec erreurs (.algo)
   docs/
     rapport-s1.md      Rapport S1 : analyse lexicale
     rapport-s2.md      Rapport S2 : analyse syntaxique
+    rapport-s3.md      Rapport S3 : analyse sémantique
     images/            Automates et captures d'écran
   Makefile             Automatisation de la compilation
   README.md            Ce guide
@@ -95,6 +97,7 @@ En cas de succès :
 ```text
 Analyse lexicale : OK
 Analyse syntaxique : OK
+Analyse semantique : OK
 ```
 
 En cas d'erreur lexicale ou syntaxique :
@@ -200,9 +203,6 @@ Cette commande supprime les sources générées par Flex/Bison ainsi que les bin
 |---|---|---|
 | **S1** | Alphabet, tokens, expressions régulières, automates, `lexer.l` | Terminé (`v0.1-lexique`) |
 | **S2** | Grammaire BNF, `parser.y` (Bison), intégration Flex/Bison | Terminé (`v0.2-syntaxe`) |
-| **S3** | Table des symboles, contrôles sémantiques, tests complets | À venir (`v1.0-final`) |
-
-> Remarque : en S2, l'analyse s'arrête aux vérifications lexicale et syntaxique. Les contrôles sémantiques,
-> comme la vérification des types ou des déclarations, seront ajoutés en S3.
+| **S3** | Table des symboles, contrôles sémantiques, tests complets | Terminé (`v1.0-final`) |
 
 ---
