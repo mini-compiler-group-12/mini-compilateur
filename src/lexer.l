@@ -1,55 +1,142 @@
+
 %{
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "parser.tab.h"
 
 int nb_lignes  = 1;
 int nb_erreurs = 0;
+
+#ifdef LEXER_STANDALONE
+#define EMETTRE_TOKEN(nom) \
+    printf("Ligne %d : %s(%s)\n", nb_lignes, #nom, yytext)
+#else
+#define EMETTRE_TOKEN(nom) return nom
+#endif
 %}
 
 %option noyywrap
+%option nounput
+%option noinput
 
 %%
 
-"Algorithme"    { printf("Ligne %d : ALGORITHME(%s)\n", nb_lignes, yytext); }
-"Variables"     { printf("Ligne %d : VARIABLES(%s)\n", nb_lignes, yytext); }
-"Debut"         { printf("Ligne %d : DEBUT(%s)\n", nb_lignes, yytext); }
-"Fin"           { printf("Ligne %d : FIN(%s)\n", nb_lignes, yytext); }
-"Fonction"      { printf("Ligne %d : FONCTION(%s)\n", nb_lignes, yytext); }
-"FinFonction"   { printf("Ligne %d : FIN_FONCTION(%s)\n", nb_lignes, yytext); }
-"Procedure"     { printf("Ligne %d : PROCEDURE(%s)\n", nb_lignes, yytext); }
-"FinProcedure"  { printf("Ligne %d : FIN_PROCEDURE(%s)\n", nb_lignes, yytext); }
-"Retourner"     { printf("Ligne %d : RETOURNER(%s)\n", nb_lignes, yytext); }
-"Entier"        { printf("Ligne %d : TYPE_ENTIER(%s)\n", nb_lignes, yytext); }
-"Reel"          { printf("Ligne %d : TYPE_REEL(%s)\n", nb_lignes, yytext); }
-"Lire"          { printf("Ligne %d : LIRE(%s)\n", nb_lignes, yytext); }
-"Ecrire"        { printf("Ligne %d : ECRIRE(%s)\n", nb_lignes, yytext); }
+ /* Mots reserves */
 
-[a-zA-Z][a-zA-Z0-9_]*   { printf("Ligne %d : IDENTIFIANT(%s)\n", nb_lignes, yytext); }
+"Algorithme"    { EMETTRE_TOKEN(ALGORITHME); }
+"Variables"     { EMETTRE_TOKEN(VARIABLES); }
+"Debut"         { EMETTRE_TOKEN(DEBUT); }
+"Fin"           { EMETTRE_TOKEN(FIN); }
+"Fonction"      { EMETTRE_TOKEN(FONCTION); }
+"FinFonction"   { EMETTRE_TOKEN(FIN_FONCTION); }
+"Procedure"     { EMETTRE_TOKEN(PROCEDURE); }
+"FinProcedure"  { EMETTRE_TOKEN(FIN_PROCEDURE); }
+"Retourner"     { EMETTRE_TOKEN(RETOURNER); }
+"Entier"        { EMETTRE_TOKEN(TYPE_ENTIER); }
+"Reel"          { EMETTRE_TOKEN(TYPE_REEL); }
+"Lire"          { EMETTRE_TOKEN(LIRE); }
+"Ecrire"        { EMETTRE_TOKEN(ECRIRE); }
 
-[0-9]+\.[0-9]+   { printf("Ligne %d : REEL(%s)\n", nb_lignes, yytext); }
-[0-9]+           { printf("Ligne %d : ENTIER(%s)\n", nb_lignes, yytext); }
+ /* Chaines de caracteres */
 
-"<-"    { printf("Ligne %d : AFFECTATION(%s)\n", nb_lignes, yytext); }
-"+"     { printf("Ligne %d : PLUS(%s)\n", nb_lignes, yytext); }
-"-"     { printf("Ligne %d : MOINS(%s)\n", nb_lignes, yytext); }
-"*"     { printf("Ligne %d : MULT(%s)\n", nb_lignes, yytext); }
-"/"     { printf("Ligne %d : DIV(%s)\n", nb_lignes, yytext); }
+\"[^"\n]*\" {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(CHAINE);
+#else
+    yylval.chaine = strdup(yytext + 1);
+    yylval.chaine[strlen(yylval.chaine) - 1] = '\0';
+    return CHAINE;
+#endif
+}
 
-"("     { printf("Ligne %d : PAREN_OUVRANTE(%s)\n", nb_lignes, yytext); }
-")"     { printf("Ligne %d : PAREN_FERMANTE(%s)\n", nb_lignes, yytext); }
-","     { printf("Ligne %d : VIRGULE(%s)\n", nb_lignes, yytext); }
-";"     { printf("Ligne %d : POINT_VIRGULE(%s)\n", nb_lignes, yytext); }
-":"     { printf("Ligne %d : DEUX_POINTS(%s)\n", nb_lignes, yytext); }
+\"[^"\n]* {
+    printf("Ligne %d : ERREUR LEXICALE : chaine non fermee %s\n",
+           nb_lignes, yytext);
+    nb_erreurs++;
+}
 
-[ \t\r]+   { /* espaces, tabulations, CR : ignores */ }
+\'[^'\n]*\' {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(CHAINE);
+#else
+    yylval.chaine = strdup(yytext + 1);
+    yylval.chaine[strlen(yylval.chaine) - 1] = '\0';
+    return CHAINE;
+#endif
+}
+
+\'[^'\n]* {
+    printf("Ligne %d : ERREUR LEXICALE : chaine non fermee %s\n",
+           nb_lignes, yytext);
+    nb_erreurs++;
+}
+
+ /* Identifiants */
+
+[a-zA-Z][a-zA-Z0-9_]* {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(IDENTIFIANT);
+#else
+    yylval.chaine = strdup(yytext);
+    return IDENTIFIANT;
+#endif
+}
+
+ /* Nombres reels */
+
+[0-9]+\.[0-9]+ {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(REEL);
+#else
+    yylval.reel = atof(yytext);
+    return REEL;
+#endif
+}
+
+ /* Nombres entiers */
+
+[0-9]+ {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(ENTIER);
+#else
+    yylval.entier = atoi(yytext);
+    return ENTIER;
+#endif
+}
+
+ /* Operateurs */
+
+"<-"    { EMETTRE_TOKEN(AFFECTATION); }
+"+"     { EMETTRE_TOKEN(PLUS); }
+"-"     { EMETTRE_TOKEN(MOINS); }
+"*"     { EMETTRE_TOKEN(MULT); }
+"/"     { EMETTRE_TOKEN(DIV); }
+
+ /* Separateurs */
+
+"("     { EMETTRE_TOKEN(PAREN_OUVRANTE); }
+")"     { EMETTRE_TOKEN(PAREN_FERMANTE); }
+","     { EMETTRE_TOKEN(VIRGULE); }
+";"     { EMETTRE_TOKEN(POINT_VIRGULE); }
+":"     { EMETTRE_TOKEN(DEUX_POINTS); }
+
+ /* Espaces et retours a la ligne */
+
+[ \t\r]+   { /* ignorer espaces */ }
 \n         { nb_lignes++; }
 
-.   {
-        printf("Ligne %d : ERREUR LEXICALE : caractere interdit '%s'\n",
-               nb_lignes, yytext);
-        nb_erreurs++;
-    }
+ /* Erreurs lexicales */
+
+. {
+    printf("Ligne %d : ERREUR LEXICALE : caractere interdit '%s'\n",
+           nb_lignes, yytext);
+    nb_erreurs++;
+}
 
 %%
+
+#ifdef LEXER_STANDALONE
 
 int main(int argc, char **argv)
 {
@@ -67,3 +154,5 @@ int main(int argc, char **argv)
 
     return nb_erreurs;
 }
+
+#endif
