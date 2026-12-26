@@ -43,4 +43,4 @@ clean:
 	rm -f parser.tab.c parser.tab.h lex.yy.c lexer compilateur
 
 # Targets that are not actual files
-.PHONY: all clean lexer compilateur
+.PHONY: all test clean lexer compilateur
