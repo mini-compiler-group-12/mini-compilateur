@@ -21,6 +21,7 @@ int nb_erreurs = 0;
 
 %%
 
+/* Mots reserves */
 "Algorithme"    { EMETTRE_TOKEN(ALGORITHME); }
 "Variables"     { EMETTRE_TOKEN(VARIABLES); }
 "Debut"         { EMETTRE_TOKEN(DEBUT); }
@@ -34,66 +35,97 @@ int nb_erreurs = 0;
 "Reel"          { EMETTRE_TOKEN(TYPE_REEL); }
 "Lire"          { EMETTRE_TOKEN(LIRE); }
 "Ecrire"        { EMETTRE_TOKEN(ECRIRE); }
-\"[^"]*\"   {
-#ifdef LEXER_STANDALONE
-                EMETTRE_TOKEN(CHAINE);
-#else
-                yylval.chaine = strdup(yytext);
-                return CHAINE;
-#endif
-            }
 
-[a-zA-Z][a-zA-Z0-9_]*   {
+/* Chaines de caracteres (doubles quotes) */
+\"[^"\n]*\" {
 #ifdef LEXER_STANDALONE
-                            EMETTRE_TOKEN(IDENTIFIANT);
+    EMETTRE_TOKEN(CHAINE);
 #else
-                            yylval.chaine = strdup(yytext);
-                            return IDENTIFIANT;
+    yylval.chaine = strdup(yytext + 1);
+    yylval.chaine[strlen(yylval.chaine) - 1] = '\0';
+    return CHAINE;
 #endif
-                        }
+}
 
-[0-9]+\.[0-9]+   {
-#ifdef LEXER_STANDALONE
-                            EMETTRE_TOKEN(REEL);
-#else
-                            yylval.reel = atof(yytext);
-                            return REEL;
-#endif
-                        }
-[0-9]+           {
-#ifdef LEXER_STANDALONE
-                            EMETTRE_TOKEN(ENTIER);
-#else
-                            yylval.entier = atoi(yytext);
-                            return ENTIER;
-#endif
-                        }
+/* Chaine non fermee (double quote) */
+\"[^"\n]* {
+    printf("Ligne %d : ERREUR LEXICALE : chaine non fermee %s\n",
+           nb_lignes, yytext);
+    nb_erreurs++;
+}
 
+/* Chaines de caracteres (simples quotes) */
+\'[^'\n]*\' {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(CHAINE);
+#else
+    yylval.chaine = strdup(yytext + 1);
+    yylval.chaine[strlen(yylval.chaine) - 1] = '\0';
+    return CHAINE;
+#endif
+}
+
+/* Chaine non fermee (simple quote) */
+\'[^'\n]* {
+    printf("Ligne %d : ERREUR LEXICALE : chaine non fermee %s\n",
+           nb_lignes, yytext);
+    nb_erreurs++;
+}
+
+/* Identifiants */
+[a-zA-Z][a-zA-Z0-9_]* {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(IDENTIFIANT);
+#else
+    yylval.chaine = strdup(yytext);
+    return IDENTIFIANT;
+#endif
+}
+
+/* Nombres reels */
+[0-9]+\.[0-9]+ {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(REEL);
+#else
+    yylval.reel = atof(yytext);
+    return REEL;
+#endif
+}
+
+/* Nombres entiers */
+[0-9]+ {
+#ifdef LEXER_STANDALONE
+    EMETTRE_TOKEN(ENTIER);
+#else
+    yylval.entier = atoi(yytext);
+    return ENTIER;
+#endif
+}
+
+/* Operateurs */
 "<-"    { EMETTRE_TOKEN(AFFECTATION); }
 "+"     { EMETTRE_TOKEN(PLUS); }
 "-"     { EMETTRE_TOKEN(MOINS); }
 "*"     { EMETTRE_TOKEN(MULT); }
 "/"     { EMETTRE_TOKEN(DIV); }
 
+/* Separateurs */
 "("     { EMETTRE_TOKEN(PAREN_OUVRANTE); }
 ")"     { EMETTRE_TOKEN(PAREN_FERMANTE); }
 ","     { EMETTRE_TOKEN(VIRGULE); }
 ";"     { EMETTRE_TOKEN(POINT_VIRGULE); }
 ":"     { EMETTRE_TOKEN(DEUX_POINTS); }
 
+/* Espaces et retours a la ligne */
 [ \t\r]+   { /* ignorer espaces */ }
 \n         { nb_lignes++; }
-\"[^"]*   {  /*les chaines non fermées*/
-              printf("Ligne %d : ERREUR LEXICALE : chaine non fermee\n", nb_lignes);
-              nb_erreurs++;
-          }
 
-
-.   {
-        printf("Ligne %d : ERREUR LEXICALE : caractere interdit '%s'\n",
-               nb_lignes, yytext);
-        nb_erreurs++;
-    }
+/* Erreurs lexicales */
+. {
+    printf("Ligne %d : ERREUR LEXICALE : caractere interdit '%s'\n",
+           nb_lignes, yytext);
+    nb_erreurs++;
+}
 
 %%
 
