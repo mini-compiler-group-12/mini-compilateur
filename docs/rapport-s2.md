@@ -57,6 +57,7 @@ SuiteInstruction    → <- Expression ;
                     | ( Arguments ) ;
 LireInst            → LIRE ( IDENTIFIANT ) ;
 EcrireInst          → ECRIRE ( Expression ) ;
+                    | ECRIRE ( CHAINE ) ;
 RetournerInst       → RETOURNER Expression ;
 
 Arguments           → ListeArgs | ε
@@ -95,6 +96,15 @@ permettent de grouper explicitement une expression.
 
 Ainsi, la structure de `a + b * 2` est `a + (b * 2)`, tandis que `a - b - c` est associée comme
 `(a - b) - c`.
+
+### 3.1 Prise en charge des chaînes de caractères
+
+Le lexer reconnaît les chaînes délimitées par des guillemets doubles (`"..."`) ou simples (`'...'`).
+Une chaîne non fermée déclenche une erreur lexicale. Le lexer ne traite pas les séquences
+d'échappement : le guillemet qui délimite la chaîne ne peut pas apparaître dans son contenu.
+
+Le parser accepte le token `CHAINE` uniquement dans `EcrireInst`. Une chaîne ne peut donc pas être
+utilisée comme expression ou affectée à une variable numérique.
 
 ## 4. Gestion des erreurs
 
