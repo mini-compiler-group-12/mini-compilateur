@@ -44,6 +44,7 @@ mini-compilateur/
     rapport-s1.md      Rapport S1 : analyse lexicale
     rapport-s2.md      Rapport S2 : analyse syntaxique
     rapport-s3.md      Rapport S3 : analyse sémantique
+    arbres/            Exemples d'arbres syntaxiques
     images/            Automates et captures d'écran
   Makefile             Automatisation de la compilation
   README.md            Ce guide
