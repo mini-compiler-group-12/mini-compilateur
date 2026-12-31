@@ -42,8 +42,10 @@ Ligne <n> : <TOKEN>(<lexème>)
 
 Σ = {a-z, A-Z, 0-9, _, +, -, *, /, <, (, ), `,`, ;, :, ., espace, `\t`, `\r`, `\n`}
 
-Tout caractère hors de Σ (`@ # $ % & ! ? "` …) est un **caractère interdit** : il produit une
-erreur lexicale accompagnée du numéro de ligne.
+À l'étape S1, tout caractère hors de Σ (`@ # $ % & ! ? "` …) est un **caractère interdit** : il
+produit une erreur lexicale accompagnée du numéro de ligne. À partir de S2, les guillemets simples
+et doubles délimitent les chaînes reconnues par le lexer ; cette extension est décrite dans
+`rapport-s2.md`.
 
 Le langage est **sensible à la casse** : `Fonction` est un mot-clé, tandis que `fonction` est un
 identifiant.

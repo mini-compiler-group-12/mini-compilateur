@@ -11,6 +11,16 @@ all: lexer compilateur
 
 test: compilateur lexer
 	@set -e; \
+	for f in tests/valides/projet4.algo tests/valides/reels.algo tests/valides/tokens_simples.algo tests/valides/valide_chaine.algo; do \
+		echo "LEXER $$f"; \
+		./lexer "$$f" >/tmp/mini-compiler-lexer.out || { cat /tmp/mini-compiler-lexer.out; exit 1; }; \
+	done; \
+	for f in tests/invalides/caractere_interdit.algo tests/invalides/operateur_incomplet.algo tests/invalides/lex_chaine_non_fermee.algo; do \
+		echo "LEXER $$f"; \
+		if ./lexer "$$f" >/tmp/mini-compiler-lexer-invalid.out 2>&1; then \
+			echo "ERREUR: test lexical invalide accepte : $$f"; cat /tmp/mini-compiler-lexer-invalid.out; exit 1; \
+		fi; \
+	done; \
 	for f in tests/valides/projet4.algo tests/valides/test_minimal.algo tests/valides/syn_fonction_sans_param.algo tests/valides/syn_priorites.algo tests/valides/valide_chaine.algo; do \
 		echo "TEST $${f}"; \
 		./compilateur "$$f" >/tmp/mini-compiler-valid.out || { cat /tmp/mini-compiler-valid.out; exit 1; }; \

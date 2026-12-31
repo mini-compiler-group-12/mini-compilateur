@@ -17,8 +17,9 @@ La grammaire est le quadruplet G = (N, T, P, S) où :
 
 N = {
     Programme,
-    Corps,
-    SousProgrammes,
+    Sections,
+    Section,
+    SectionVariables,
     SousProgramme,
     Fonction,
     Procedure,
@@ -26,7 +27,6 @@ N = {
     ListeParams,
     Param,
     Type,
-    Variables,
     Declarations,
     Declaration,
     ListeIdentifiants,
@@ -74,16 +74,15 @@ S = Programme
 5. PRODUCTIONS (P)
 ------------------
 
-Programme → ALGORITHME IDENTIFIANT Corps
+Programme → ALGORITHME IDENTIFIANT Sections DEBUT Instructions FIN
 
-Corps → SousProgrammes Variables DEBUT Instructions FIN
-      | Variables SousProgrammes DEBUT Instructions FIN
-      | SousProgrammes DEBUT Instructions FIN
-      | Variables DEBUT Instructions FIN
-      | DEBUT Instructions FIN
+Sections → Sections Section
+         | ε
 
-SousProgrammes → SousProgramme SousProgrammes
-               | ε
+Section → SousProgramme
+        | SectionVariables
+
+SectionVariables → VARIABLES Declarations
 
 SousProgramme → Fonction
               | Procedure
@@ -104,8 +103,6 @@ Param → IDENTIFIANT DEUX_POINTS Type
 
 Type → TYPE_ENTIER
      | TYPE_REEL
-
-Variables → VARIABLES Declarations
 
 Declarations → Declaration Declarations
              | ε
@@ -206,12 +203,11 @@ b) Priorités explicites pour les expressions :
 8. CHOIX DE CONCEPTION
 ----------------------
 
-- Ordre des blocs : les deux ordres (SousProgrammes avant Variables,
-  Variables avant SousProgrammes) sont acceptés pour plus de souplesse.
+- Ordre des blocs : les sections de variables et les sous-programmes peuvent
+  être répétées et intercalées avant `DEBUT`, conformément à `Sections`.
 
-- Retourner dans une procédure : syntaxiquement accepté partout.
-  C'est le contrôle sémantique (Semaine 3) qui rejettera si Retourner
-  apparaît dans une procédure.
+- `Retourner` est accepté syntaxiquement sans distinction de contexte.
+  L'analyse sémantique de S3 le rejette hors d'une fonction et dans une procédure.
 
 - Appels : un appel de fonction peut apparaître dans une expression
   (Facteur → AppelFonction). Un appel en tant qu'instruction est
@@ -226,4 +222,4 @@ b) Priorités explicites pour les expressions :
 Le symbole ε (epsilon) désigne une production vide.
 Dans parser.y, il est représenté par un commentaire /* vide */.
 Exemple :
-    SousProgrammes → SousProgramme SousProgrammes | /* vide */
+    Sections → Sections Section | /* vide */
