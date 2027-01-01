@@ -1,0 +1,10 @@
+Algorithme TestFonction
+Fonction Carre() : Entier
+Debut
+  Retourner 5 * 5;
+FinFonction
+Variables
+  r : Entier;
+Debut
+  r <- Carre();
+Fin

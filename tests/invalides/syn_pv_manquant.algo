@@ -1,0 +1,6 @@
+Algorithme Test
+Variables
+  x : Entier;
+Debut
+  x <- 5
+Fin

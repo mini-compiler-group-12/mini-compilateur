@@ -40,7 +40,7 @@ Ligne <n> : <TOKEN>(<lexème>)
 | Point décimal | `.` |
 | Blancs | espace, tabulation `\t`, retour chariot `\r`, saut de ligne `\n` |
 
-Σ = {a-z, A-Z, 0-9, _, +, -, *, /, <, (, ), `,`, ;, :, ., espace, `\t`, `\r`, `\n}`
+Σ = {a-z, A-Z, 0-9, _, +, -, *, /, <, (, ), `,`, ;, :, ., espace, `\t`, `\r`, `\n`}
 
 Tout caractère hors de Σ (`@ # $ % & ! ? "` …) est un **caractère interdit** : il produit une
 erreur lexicale accompagnée du numéro de ligne.
@@ -250,3 +250,7 @@ L'analyseur lexical de la semaine 1 reconnaît l'ensemble des catégories de tok
 priorités de reconnaissance, compte les lignes et signale les caractères interdits avec un code
 de sortie fiable. La démonstration exigée — reconnaissance des tokens et signalement d'un
 caractère interdit est fournie en section 8.
+
+---
+
+
