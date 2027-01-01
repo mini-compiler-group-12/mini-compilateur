@@ -79,8 +79,9 @@ correspondent respectivement aux tokens déclarés dans le lexer.
 - Un programme commence par `Algorithme` et un identifiant, contient zéro ou plusieurs sections,
   puis son bloc principal `Debut ... Fin`.
 - Les sections peuvent déclarer des variables et définir des fonctions ou des procédures.
-- Une fonction déclare des paramètres typés, un type de retour et un corps terminé par
-  `FinFonction`. Une procédure déclare des paramètres et se termine par `FinProcedure`.
+- Une fonction peut déclarer des paramètres typés ; elle déclare un type de retour et un corps
+  terminé par `FinFonction`. Une procédure peut également déclarer des paramètres et se termine
+  par `FinProcedure`.
 - Les déclarations peuvent associer plusieurs identifiants à un même type (`Entier` ou `Reel`).
 - Les instructions reconnues sont les affectations, les appels de procédure, `Lire`, `Ecrire` et
   `Retourner`.
@@ -99,12 +100,27 @@ Ainsi, la structure de `a + b * 2` est `a + (b * 2)`, tandis que `a - b - c` est
 
 ### 3.1 Prise en charge des chaînes de caractères
 
-Le lexer reconnaît les chaînes délimitées par des guillemets doubles (`"..."`) ou simples (`'...'`).
-Une chaîne non fermée déclenche une erreur lexicale. Le lexer ne traite pas les séquences
-d'échappement : le guillemet qui délimite la chaîne ne peut pas apparaître dans son contenu.
+Le lexer reconnaît les chaînes entre guillemets doubles (`"..."`) et simples (`'...'`) :
 
-Le parser accepte le token `CHAINE` uniquement dans `EcrireInst`. Une chaîne ne peut donc pas être
-utilisée comme expression ou affectée à une variable numérique.
+- `\"[^"\n]*\"` → `CHAINE`
+- `\'[^'\n]*\'` → `CHAINE`
+
+Les chaînes non fermées déclenchent une erreur lexicale :
+- `\"[^"\n]*` → `ERREUR LEXICALE : chaine non fermee`
+- `\'[^'\n]*` → `ERREUR LEXICALE : chaine non fermee`
+
+Les motifs du lexer n'interprètent pas de séquences d'échappement : le guillemet correspondant
+au délimiteur ne peut pas apparaître dans le contenu de la chaîne.
+
+Dans le parser, `CHAINE` est accepté uniquement dans la variante chaîne de `EcrireInst` :
+
+```text
+EcrireInst → ECRIRE PAREN_OUVRANTE Expression PAREN_FERMANTE POINT_VIRGULE
+            | ECRIRE PAREN_OUVRANTE CHAINE PAREN_FERMANTE POINT_VIRGULE
+```
+
+Ce choix évite qu'on puisse affecter une chaîne à une variable numérique (ex. `x <- "bonjour";` est
+rejeté syntaxiquement).
 
 ## 4. Gestion des erreurs
 
